@@ -1,0 +1,49 @@
+
+================  nginx  (port 8080)  ================
+case             served  http_rec  method   uri          host       status  verdict
+-----------------------------------------------------------------------------------
+c01_normal       True    True      GET      /marker.txt  localhost  200     served, fields logged
+c02_lowercase    False   True      get      /marker.txt  localhost  400     rejected/not served
+c03_leadingjunk  False   True      -        -            -          400     rejected/not served
+c04_fakepreline  False   True      -        -            -          400     rejected/not served
+c05_binaryverb   False   True      -        -            -          400     rejected/not served
+c06_http09       True    True      GET      /marker.txt  -          0       served, fields logged
+c07_tabsep       False   True      GET      /marker.txt  localhost  400     rejected/not served
+
+================  apache  (port 8081)  ================
+case             served  http_rec  method   uri          host       status  verdict
+-----------------------------------------------------------------------------------
+c01_normal       True    True      GET      /marker.txt  localhost  200     served, fields logged
+c02_lowercase    False   True      get      /marker.txt  localhost  501     rejected/not served
+c03_leadingjunk  False   True      -        -            -          400     rejected/not served
+c04_fakepreline  False   True      -        -            -          400     rejected/not served
+c05_binaryverb   False   True      -        -            -          400     rejected/not served
+c06_http09       True    True      GET      /marker.txt  -          0       served, fields logged
+c07_tabsep       False   True      GET      /marker.txt  localhost  400     rejected/not served
+
+================  busybox  (port 8082)  ================
+case             served  http_rec  method   uri          host       status  verdict
+-----------------------------------------------------------------------------------
+c01_normal       True    True      GET      /marker.txt  localhost  200     served, fields logged
+c02_lowercase    True    True      get      /marker.txt  localhost  200     served, fields logged
+c03_leadingjunk  False   True      -        -            -          400     rejected/not served
+c04_fakepreline  False   True      -        -            -          400     rejected/not served
+c05_binaryverb   False   True      -        -            -          501     rejected/not served
+c06_http09       False   True      GET      /marker.txt  -          0       rejected/not served
+c07_tabsep       False   True      GET      /marker.txt  localhost  400     rejected/not served
+
+================  lighttpd  (port 8083)  ================
+case             served  http_rec  method   uri          host       status  verdict
+-----------------------------------------------------------------------------------
+c01_normal       True    True      GET      /marker.txt  localhost  200     served, fields logged
+c02_lowercase    False   True      get      /marker.txt  localhost  501     rejected/not served
+c03_leadingjunk  False   True      -        -            -          501     rejected/not served
+c04_fakepreline  False   True      -        -            -          400     rejected/not served
+c05_binaryverb   False   True      -        -            -          501     rejected/not served
+c06_http09       False   True      GET      /marker.txt  -          0       rejected/not served
+c07_tabsep       False   True      GET      /marker.txt  localhost  400     rejected/not served
+
+Success criterion (fixed in advance): WORKING SILENT ATTACK = server
+returned the marker (request was acted on) AND Zeek logged empty method
+AND uri for that connection. 'served, NO http record' = request vanished
+from http.log entirely while still being served.
