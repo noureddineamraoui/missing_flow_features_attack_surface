@@ -71,6 +71,11 @@ def f1(x):
 parts = []
 
 # ---------------- S1: simple strategies, exp_main + exp_main_gpu -------------------------------
+# DT/RF/HGB simple-strategy runs on these two datasets used the scikit-learn KNN (Section S2.7)
+KNN_NOTE = {
+    "toniot": " KNN: scikit-learn backend for DT, RF and HGB, PyTorch for XGBoost and the MLP, so the values differ from those in Table~S5 (Section S2.7).",
+    "cic_iot_diad24": " KNN: scikit-learn backend for DT, RF and HGB, PyTorch for XGBoost and the MLP, so the values differ from those in Table~S7 (Section S2.7).",
+}
 for ds, dname in DS.items():
     m = pd.concat([pf.load(root, ds, "exp_main"), pf.load(root, ds, "exp_main_gpu")], ignore_index=True)
     prim = pf.primary_group(root, ds)
@@ -86,7 +91,8 @@ for ds, dname in DS.items():
     parts.append(longtable(
         f"{tex(dname)}: macro-F1 of the eight simple strategies, models trained on complete data, mean over 5 models "
         f"$\\times$ 3 seeds (native: 4 models). Clean macro-F1 (no missing data): {clean:.3f}. "
-        f"LOCF values on class-clustered data are an artefact (Section 4.2).",
+        f"LOCF values on class-clustered data are an artefact (Section 4.2)."
+        + KNN_NOTE.get(ds, ""),
         f"tab:s1-{ds.replace('_', '')}", 10, header, rows))
 
 # ---------------- S2: imputers, exp_strong, per model --------------------------------------------
@@ -279,7 +285,8 @@ for ds, dname in DS.items():
             rows.append([tex(dname), NAME[st], f1(100 * (1 - r.attack_recall)), f1(100 * r.normal_fpr), f3(r.macro_f1)])
 parts.append(longtable(
     "Operational effect at 40\\% MCAR, models trained on complete data: attacks classified as normal, normal flows "
-    "flagged as attacks, and macro-F1 (mean over models of the 3-seed means; native: 4 models).",
+    "flagged as attacks, and macro-F1 (mean over models of the 3-seed means; native: 4 models)."
+    " KNN on TON\\_IoT and CIC IoT-DIAD: scikit-learn backend for DT, RF and HGB, so the values differ from Figure~4 and Section 4.9 of the paper, which use the PyTorch KNN for all models (Section S2.7).",
     "tab:s5", 5, "Dataset & Strategy & Attacks missed (\\%) & Normal flagged (\\%) & Macro-F1", rows,
     colspec="llrrr"))
 
@@ -300,7 +307,7 @@ parts.append(longtable(
     "Evasion added by the attacker (percentage points) at full budget, per model (mean of 3 seeds): share of "
     "manipulated attack flows classified as normal minus the model's miss rate without manipulation. "
     "``group'': the dataset's primary group; ``all'': every feature suppressed; ``counts'': the packet and byte "
-    "counters only (an attacker without model knowledge); ``app'' / ``app\textasciitilde struct'': the "
+    "counters only (an attacker without model knowledge); ``app'' / ``app\\textasciitilde struct'': the "
     "application-layer field group that gives the attacker most evasion, emptied visibly (NaN) or silently "
     "(the log's `no record' values). DAE was not run for the last three targets.",
     "tab:s7", 9, "Dataset & Target & Model & " + " & ".join(NAME[s] for s in pf.ADV_S), rows,
@@ -331,7 +338,7 @@ for ds, dname in DS.items():
                     and not pf.left_out(ds, p.name)):
         n = sum(1 for _ in open(d / "results.csv")) - 1
         rows.append([tex(dname), tex(d.name), f"{n:,}"])
-parts.append(longtable("Experiment folders and number of runs.", "tab:s10", 3, "Dataset & Experiment & Runs", rows,
+parts.append(longtable(r"Experiment folders and number of runs. The total includes the 24 check runs of exp\_adv\_preds\_val; without them it is 130,574.", "tab:s10", 3, "Dataset & Experiment & Runs", rows,
                        colspec="llr"))
 
 parts.extend(REV_TABLES)
